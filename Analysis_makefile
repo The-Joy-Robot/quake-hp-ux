@@ -1,0 +1,23 @@
+Analysis (Makefile)
+
+- Makefile.linuxi386:
+  - more complex 1240 lines, 5 targets (squake/svgalib, glquake, glquake.glx...)
+  - x11 target always links the i386 .s files, no non-x86 path
+  - Linux/XFree86 only: mpentiumpro, lvga, lXxf86dga....
+  - RPM packaging rules, egcs hardcoded path
+  - separate object dir per target (squake, x11, glquake)
+
+- Makefile.Solaris:
+  - more easy 483 lines, 2 targets (quake.sw X11, quake.xil)
+  - already has a non-x86 path (sparc): uses nonintel.o, no .s assembly files improved for x86
+  - big-endian RISC UNIX, like HP-UX on PA-RISC
+  - single object list, easy to swap files: sys_sun -> sys_hpux, vid_sunx -> vid_x, snd_sun -> snd_null
+
+-------------
+changes needed for HP-UX:
+
+- remove GNU make syntax, and change arch
+- gcc to HPUX 11.01 compiler
+- check LDFLAGS
+- remove sun files and use generic for x11
+- remove files for sound use snd_null

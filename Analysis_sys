@@ -1,0 +1,13 @@
+Analysis
+
+- sys_sun:
+  - simpler, perhaps less maintained
+  - main() calls VID_SetDefaultMode(), only implemented in vid_sunx.c / vid_sunxil.c (not in vid_x.c)
+
+- sys_linux:
+  - latest changes (own LINUX_VERSION)
+  - tested by id together with vid_x.c x11 and mit-shm very goog
+  - supports -mem, -basedir, -nostdout
+  - restores terminal in Sys_Quit / Sys_Error, handles SIGFPE
+  - Sys_DebugLog useful for debug (Sys_Warn unused, Sys_LineRefresh empty)
+
