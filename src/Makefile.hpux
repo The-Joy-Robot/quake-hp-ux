@@ -8,41 +8,40 @@
 
 VERSION=1.09
 
-ifneq (,$(findstring i86pc,$(shell uname -m)))
-ARCH=i386
-else
-ARCH=sparc
-endif
+# ifneq (,$(findstring i86pc,$(shell uname -m)))
+# ARCH=i386
+# else
+# ARCH=sparc
+# endif
 
-MOUNT_DIR=/grog/Projects/WinQuake
+MOUNT_DIR=.
 
 BUILD_DEBUG_DIR=debug$(ARCH)
 BUILD_RELEASE_DIR=release$(ARCH)
 
-CC=gcc
-BASE_CFLAGS=-I/usr/openwin/include
+CC=cc
+BASE_CFLAGS=-Ae
 
-RELEASE_CFLAGS=$(BASE_CFLAGS) -O6 -ffast-math -funroll-loops -fomit-frame-pointer -fexpensive-optimizations
+RELEASE_CFLAGS=$(BASE_CFLAGS) +O2
 DEBUG_CFLAGS=$(BASE_CFLAGS) -g
-LDFLAGS=-R /usr/openwin/lib -L /usr/openwin/lib -lm -lX11 -lXext -lsocket -lnsl -lthread -ldl 
-XIL_LDFLAGS=-L /opt/SUNWits/Graphics-sw/xil/lib -R /opt/SUNWits/Graphics-sw/xil/lib:/usr/openwin/lib -L /usr/openwin/lib -lm -lxil -lX11 -lXext -lsocket -lnsl -lthread -ldl 
+LDFLAGS=-L/usr/lib/X11R6 -lX11 -lXext -lm
 
-DO_CC=$(CC) $(CFLAGS) -o $@ -c $<
+DO_CC=$(CC) $(CFLAGS) -o $@ -c $?
 DO_AS=$(CC) $(CFLAGS) -DELF -x assembler-with-cpp -o $@ -c $<
 
 #############################################################################
 # SETUP AND BUILD
 #############################################################################
 
-TARGETS=$(BUILDDIR)/quake.sw $(BUILDDIR)/quake.xil
+TARGETS=$(BUILDDIR)/quake.sw
 
 build_debug:
 	@-mkdir $(BUILD_DEBUG_DIR)
-	$(MAKE) targets BUILDDIR=$(BUILD_DEBUG_DIR) CFLAGS="$(DEBUG_CFLAGS)"
+	$(MAKE) -f Makefile.hpux targets BUILDDIR=$(BUILD_DEBUG_DIR) CFLAGS="$(DEBUG_CFLAGS)"
 
 build_release:
 	@-mkdir $(BUILD_RELEASE_DIR)
-	$(MAKE) targets BUILDDIR=$(BUILD_RELEASE_DIR) CFLAGS="$(RELEASE_CFLAGS)"
+	$(MAKE)  -f Makefile.hpux targets BUILDDIR=$(BUILD_RELEASE_DIR) CFLAGS="$(RELEASE_CFLAGS)"
 
 all: build_debug build_release
 
@@ -112,17 +111,14 @@ QUAKE_OBJS= \
 	$(BUILDDIR)/wad.o \
 	$(BUILDDIR)/world.o \
 	$(BUILDDIR)/cd_null.o \
-	$(BUILDDIR)/snd_dma.o \
-	$(BUILDDIR)/snd_mix.o \
-	$(BUILDDIR)/snd_mem.o \
 	$(BUILDDIR)/net_dgrm.o \
 	$(BUILDDIR)/net_loop.o \
 	$(BUILDDIR)/net_main.o \
 	$(BUILDDIR)/net_vcr.o \
 	$(BUILDDIR)/net_udp.o \
 	$(BUILDDIR)/net_bsd.o \
-	$(BUILDDIR)/sys_sun.o \
-	$(BUILDDIR)/snd_sun.o 
+	$(BUILDDIR)/sys_hpux.o \
+	$(BUILDDIR)/snd_null.o 
 
 QUAKE_AS_OBJS= \
 	$(BUILDDIR)/d_copy.o \
@@ -145,23 +141,23 @@ QUAKE_AS_OBJS= \
 	$(BUILDDIR)/snd_mixa.o \
 	$(BUILDDIR)/sys_dosa.o
 
-QUAKE_X_OBJS = $(BUILDDIR)/vid_sunx.o
+QUAKE_X_OBJS = $(BUILDDIR)/vid_x.o
 
-QUAKE_XIL_OBJS = $(BUILDDIR)/vid_sunxil.o
+# QUAKE_XIL_OBJS = $(BUILDDIR)/vid_sunxil.o
 
-ifeq ($(ARCH),i386)
-$(BUILDDIR)/quake.sw : $(QUAKE_OBJS) $(QUAKE_AS_OBJS) $(QUAKE_X_OBJS)
-	$(CC) -o $(@) $(QUAKE_OBJS) $(QUAKE_AS_OBJS) $(QUAKE_X_OBJS) $(LDFLAGS)
+# ifeq ($(ARCH),i386)
+# $(BUILDDIR)/quake.sw : $(QUAKE_OBJS) $(QUAKE_AS_OBJS) $(QUAKE_X_OBJS)
+# 	$(CC) -o $(@) $(QUAKE_OBJS) $(QUAKE_AS_OBJS) $(QUAKE_X_OBJS) $(LDFLAGS)
 
-$(BUILDDIR)/quake.xil: $(QUAKE_OBJS) $(QUAKE_AS_OBJS) $(QUAKE_XIL_OBJS)
-	$(CC) -o $(@) $(QUAKE_OBJS) $(QUAKE_AS_OBJS) $(QUAKE_XIL_OBJS) $(XIL_LDFLAGS)
-else
+# $(BUILDDIR)/quake.xil: $(QUAKE_OBJS) $(QUAKE_AS_OBJS) $(QUAKE_XIL_OBJS)
+# 	$(CC) -o $(@) $(QUAKE_OBJS) $(QUAKE_AS_OBJS) $(QUAKE_XIL_OBJS) $(XIL_LDFLAGS)
+# else
 $(BUILDDIR)/quake.sw : $(QUAKE_OBJS) $(QUAKE_X_OBJS)
 	$(CC) -o $(@) $(QUAKE_OBJS) $(QUAKE_X_OBJS) $(LDFLAGS)
 
-$(BUILDDIR)/quake.xil: $(QUAKE_OBJS) $(QUAKE_XIL_OBJS)
-	$(CC) -o $(@) $(QUAKE_OBJS) $(QUAKE_XIL_OBJS) $(XIL_LDFLAGS)
-endif
+# $(BUILDDIR)/quake.xil: $(QUAKE_OBJS) $(QUAKE_XIL_OBJS)
+# 	$(CC) -o $(@) $(QUAKE_OBJS) $(QUAKE_XIL_OBJS) $(XIL_LDFLAGS)
+# endif
 
 ##
 
@@ -342,14 +338,14 @@ $(BUILDDIR)/world.o :               $(MOUNT_DIR)/world.c
 $(BUILDDIR)/cd_null.o :             $(MOUNT_DIR)/cd_null.c
 	$(DO_CC)
 
-$(BUILDDIR)/snd_dma.o :             $(MOUNT_DIR)/snd_dma.c
-	$(DO_CC)
+# $(BUILDDIR)/snd_dma.o :             $(MOUNT_DIR)/snd_dma.c
+# 	$(DO_CC)
 
-$(BUILDDIR)/snd_mix.o :             $(MOUNT_DIR)/snd_mix.c
-	$(DO_CC)
+# $(BUILDDIR)/snd_mix.o :             $(MOUNT_DIR)/snd_mix.c
+# 	$(DO_CC)
 
-$(BUILDDIR)/snd_mem.o :             $(MOUNT_DIR)/snd_mem.c
-	$(DO_CC)
+# $(BUILDDIR)/snd_mem.o :             $(MOUNT_DIR)/snd_mem.c
+# 	$(DO_CC)
 
 $(BUILDDIR)/net_dgrm.o :            $(MOUNT_DIR)/net_dgrm.c
 	$(DO_CC)
@@ -369,20 +365,20 @@ $(BUILDDIR)/net_udp.o :             $(MOUNT_DIR)/net_udp.c
 $(BUILDDIR)/net_bsd.o :             $(MOUNT_DIR)/net_bsd.c
 	$(DO_CC)
 
-$(BUILDDIR)/sys_sun.o :             $(MOUNT_DIR)/sys_sun.c
+$(BUILDDIR)/sys_hpux.o :             $(MOUNT_DIR)/sys_hpux.c
 	$(DO_CC)
 
-$(BUILDDIR)/snd_sun.o :             $(MOUNT_DIR)/snd_sun.c
+$(BUILDDIR)/snd_null.o :             $(MOUNT_DIR)/snd_null.c
 	$(DO_CC)
 
-$(BUILDDIR)/in_sun.o :             $(MOUNT_DIR)/in_sun.c
+$(BUILDDIR)/in_sun.o :              $(MOUNT_DIR)/in_sun.c
 	$(DO_CC)
 
-$(BUILDDIR)/vid_sunx.o :             $(MOUNT_DIR)/vid_sunx.c
+$(BUILDDIR)/vid_x.o :               $(MOUNT_DIR)/vid_x.c
 	$(DO_CC)
 
-$(BUILDDIR)/vid_sunxil.o :             $(MOUNT_DIR)/vid_sunxil.c
-	$(DO_CC)
+# $(BUILDDIR)/vid_sunxil.o :             $(MOUNT_DIR)/vid_sunxil.c
+# 	$(DO_CC)
 
 #####
 
@@ -452,7 +448,7 @@ RPMDIR = /var/tmp/quake-$(VERSION)
 
 tar:
 	if [ ! -d archives ];then mkdir archives;fi
-	$(MAKE) copyfiles COPYDIR=$(RPMDIR)
+	$(MAKE) -f Makefile.hpux copyfiles COPYDIR=$(RPMDIR)
 	cd $(RPMDIR); tar cvf q2ded-$(VERSION)-$(ARCH)-sun-solaris2.5.1.tar *
 	cd $(RPMDIR); compress q2ded-$(VERSION)-$(ARCH)-sun-solaris2.5.1.tar
 	mv $(RPMDIR)/*.tar.Z archives/.
@@ -473,11 +469,11 @@ copyfiles:
 clean: clean-debug clean-release
 
 clean-debug:
-	$(MAKE) clean2 BUILDDIR=$(BUILD_DEBUG_DIR) CFLAGS="$(DEBUG_CFLAGS)"
+	$(MAKE)  -f Makefile.hpux clean2 BUILDDIR=$(BUILD_DEBUG_DIR) CFLAGS="$(DEBUG_CFLAGS)"
 
 clean-release:
-	$(MAKE) clean2 BUILDDIR=$(BUILD_RELEASE_DIR) CFLAGS="$(DEBUG_CFLAGS)"
+	$(MAKE)  -f Makefile.hpux clean2 BUILDDIR=$(BUILD_RELEASE_DIR) CFLAGS="$(DEBUG_CFLAGS)"
 
 clean2:
-	-rm -f $(QUAKE_OBJS) $(QUAKE_X_OBJS) $(QUAKE_XIL_OBJS)
+	-rm -f $(QUAKE_OBJS) $(QUAKE_X_OBJS)
 
