@@ -26,7 +26,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include <sys/shm.h>
 #include <sys/wait.h>
 #include <stdio.h>
-#include <sys/audioio.h>
+/* SUN: #include <sys/audioio.h> */
+#include <sys/audio.h>	// HP-UX
 #include <errno.h>
 #include "quakedef.h"
 
@@ -35,7 +36,9 @@ int snd_inited;
 
 static int bufpos;
 static int wbufp;
-static audio_info_t info;
+/* SUN: static audio_info_t info; */
+static struct audio_status info;	// HP-UX
+static unsigned int written;		// HP-UX
 
 #define BUFFER_SIZE		8192
 
@@ -73,7 +76,8 @@ qboolean SNDDMA_Init(void)
 		return (0);
 	}
 
-	if (ioctl(audio_fd, AUDIO_GETINFO, &info) < 0) {
+	/* SUN: if (ioctl(audio_fd, AUDIO_GETINFO, &info) < 0) { */
+	if (ioctl(audio_fd, AUDIO_GET_STATUS, &info) < 0) {	// HP-UX
 		perror("/dev/audio");
 		Con_Printf("Could not communicate with audio device.\n");
 		close(audio_fd);
@@ -89,22 +93,27 @@ qboolean SNDDMA_Init(void)
 		return 0;
 	}
 
-	AUDIO_INITINFO(&info);
+	/* SUN: AUDIO_INITINFO(&info); */
 
 	shm->speed = 11025;
 
 	// try 16 bit stereo
-	info.play.encoding = AUDIO_ENCODING_LINEAR;
-	info.play.sample_rate = 11025;
-	info.play.channels = 2;
-	info.play.precision = 16;
+	/* SUN: info.play.encoding = AUDIO_ENCODING_LINEAR; */
+	/* SUN: info.play.sample_rate = 11025; */
+	/* SUN: info.play.channels = 2; */
+	/* SUN: info.play.precision = 16; */
+	ioctl(audio_fd, AUDIO_SET_DATA_FORMAT, AUDIO_FORMAT_LINEAR16BIT);	// HP-UX
+	ioctl(audio_fd, AUDIO_SET_SAMPLE_RATE, 11025);						// HP-UX
+	ioctl(audio_fd, AUDIO_SET_OUTPUT, AUDIO_OUT_SPEAKER);				// HP-UX: output is "none" after boot
 
-	if (ioctl(audio_fd, AUDIO_SETINFO, &info) < 0) {
-		info.play.encoding = AUDIO_ENCODING_LINEAR;
-		info.play.sample_rate = 11025;
-		info.play.channels = 1;
-		info.play.precision = 16;
-		if (ioctl(audio_fd, AUDIO_SETINFO, &info) < 0) {
+	/* SUN: if (ioctl(audio_fd, AUDIO_SETINFO, &info) < 0) { */
+	if (ioctl(audio_fd, AUDIO_SET_CHANNELS, 2) < 0) {					// HP-UX
+		/* SUN: info.play.encoding = AUDIO_ENCODING_LINEAR; */
+		/* SUN: info.play.sample_rate = 11025; */
+		/* SUN: info.play.channels = 1; */
+		/* SUN: info.play.precision = 16; */
+		/* SUN: if (ioctl(audio_fd, AUDIO_SETINFO, &info) < 0) { */
+		if (ioctl(audio_fd, AUDIO_SET_CHANNELS, 1) < 0) {				// HP-UX
 			Con_Printf("Incapable sound hardware.\n");
 			close(audio_fd);
 			return 0;
@@ -134,7 +143,8 @@ int SNDDMA_GetDMAPos(void)
 	if (!snd_inited)
 		return (0);
 
-	if (ioctl(audio_fd, AUDIO_GETINFO, &info) < 0) {
+	/* SUN: if (ioctl(audio_fd, AUDIO_GETINFO, &info) < 0) { */
+	if (ioctl(audio_fd, AUDIO_GET_STATUS, &info) < 0) {	// HP-UX
 		perror("/dev/audio");
 		Con_Printf("Could not communicate with audio device.\n");
 		close(audio_fd);
@@ -142,7 +152,8 @@ int SNDDMA_GetDMAPos(void)
 		return (0);
 	}
 
-	return ((info.play.samples*shm->channels) % shm->samples);
+	/* SUN: return ((info.play.samples*shm->channels) % shm->samples); */
+	return (((written - info.transmit_buffer_count) / (shm->samplebits/8)) % shm->samples);	// HP-UX
 }
 
 int SNDDMA_GetSamples(void)
@@ -150,7 +161,8 @@ int SNDDMA_GetSamples(void)
 	if (!snd_inited)
 		return (0);
 
-	if (ioctl(audio_fd, AUDIO_GETINFO, &info) < 0) {
+	/* SUN: if (ioctl(audio_fd, AUDIO_GETINFO, &info) < 0) { */
+	if (ioctl(audio_fd, AUDIO_GET_STATUS, &info) < 0) {	// HP-UX
 		perror("/dev/audio");
 		Con_Printf("Could not communicate with audio device.\n");
 		close(audio_fd);
@@ -158,7 +170,8 @@ int SNDDMA_GetSamples(void)
 		return (0);
 	}
 
-	return info.play.samples;
+	/* SUN: return info.play.samples; */
+	return (written - info.transmit_buffer_count) / (shm->channels * (shm->samplebits/8));	// HP-UX
 }
 
 void SNDDMA_Shutdown(void)
@@ -213,6 +226,7 @@ void SNDDMA_Submit(void)
 
 	if (write(audio_fd, writebuf, bytes) < bytes)
 		printf("audio can't keep up!\n");
+	written += bytes;	// HP-UX
 
 }
 

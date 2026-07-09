@@ -818,7 +818,7 @@ void GetSoundtime(void)
 
 // it is possible to miscount buffers if it has wrapped twice between
 // calls to S_Update.  Oh well.
-#ifdef __sun__
+#if defined(__sun__) || defined(__hpux)
 	soundtime = SNDDMA_GetSamples();
 #else
 	samplepos = SNDDMA_GetDMAPos();

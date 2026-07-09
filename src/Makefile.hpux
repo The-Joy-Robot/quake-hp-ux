@@ -111,6 +111,9 @@ QUAKE_OBJS= \
 	$(BUILDDIR)/wad.o \
 	$(BUILDDIR)/world.o \
 	$(BUILDDIR)/cd_null.o \
+    $(BUILDDIR)/snd_dma.o \
+	$(BUILDDIR)/snd_mix.o \
+	$(BUILDDIR)/snd_mem.o \
 	$(BUILDDIR)/net_dgrm.o \
 	$(BUILDDIR)/net_loop.o \
 	$(BUILDDIR)/net_main.o \
@@ -118,7 +121,7 @@ QUAKE_OBJS= \
 	$(BUILDDIR)/net_udp.o \
 	$(BUILDDIR)/net_bsd.o \
 	$(BUILDDIR)/sys_hpux.o \
-	$(BUILDDIR)/snd_null.o 
+	$(BUILDDIR)/snd_hpux.o 
 
 QUAKE_AS_OBJS= \
 	$(BUILDDIR)/d_copy.o \
@@ -338,14 +341,14 @@ $(BUILDDIR)/world.o :               $(MOUNT_DIR)/world.c
 $(BUILDDIR)/cd_null.o :             $(MOUNT_DIR)/cd_null.c
 	$(DO_CC)
 
-# $(BUILDDIR)/snd_dma.o :             $(MOUNT_DIR)/snd_dma.c
-# 	$(DO_CC)
+$(BUILDDIR)/snd_dma.o :             $(MOUNT_DIR)/snd_dma.c
+	$(DO_CC)
 
-# $(BUILDDIR)/snd_mix.o :             $(MOUNT_DIR)/snd_mix.c
-# 	$(DO_CC)
+$(BUILDDIR)/snd_mix.o :             $(MOUNT_DIR)/snd_mix.c
+	$(DO_CC)
 
-# $(BUILDDIR)/snd_mem.o :             $(MOUNT_DIR)/snd_mem.c
-# 	$(DO_CC)
+$(BUILDDIR)/snd_mem.o :             $(MOUNT_DIR)/snd_mem.c
+	$(DO_CC)
 
 $(BUILDDIR)/net_dgrm.o :            $(MOUNT_DIR)/net_dgrm.c
 	$(DO_CC)
@@ -368,7 +371,7 @@ $(BUILDDIR)/net_bsd.o :             $(MOUNT_DIR)/net_bsd.c
 $(BUILDDIR)/sys_hpux.o :             $(MOUNT_DIR)/sys_hpux.c
 	$(DO_CC)
 
-$(BUILDDIR)/snd_null.o :             $(MOUNT_DIR)/snd_null.c
+$(BUILDDIR)/snd_hpux.o :             $(MOUNT_DIR)/snd_hpux.c
 	$(DO_CC)
 
 $(BUILDDIR)/in_sun.o :              $(MOUNT_DIR)/in_sun.c
