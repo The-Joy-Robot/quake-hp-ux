@@ -194,7 +194,7 @@ void SNDDMA_Submit(void)
 	int samps;
 	int bsize;
 	int bytes, b;
-	static unsigned char writebuf[1024];
+	static unsigned char writebuf[BUFFER_SIZE];
 	unsigned char *p;
 	int idx;
 	int stop = paintedtime;
@@ -224,9 +224,13 @@ void SNDDMA_Submit(void)
 
 	wbufp = stop;
 
-	if (write(audio_fd, writebuf, bytes) < bytes)
+	b = write(audio_fd, writebuf, bytes);
+
+	if (b > 0)
+        written += b;	// HP-UX
+	if (b < bytes)
 		printf("audio can't keep up!\n");
-	written += bytes;	// HP-UX
+	
 
 }
 
